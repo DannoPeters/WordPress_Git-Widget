@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Danno Git Widget
+ * Plugin Name: Git Widget
  * Plugin URI:  https://github.com/DannoPeters/WordPress_Git-Widget
  * Description: Embed your GitHub profile, contribution calendar, activity charts, achievements and organisations anywhere on your site. Works as a Beaver Builder module or the [git_widget] shortcode.
  * Version:     0.6.1
