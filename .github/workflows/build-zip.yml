@@ -1,0 +1,28 @@
+name: Build plugin zip
+
+# Builds an installable git-widget.zip (folder named git-widget/, so WordPress
+# "Replace current with uploaded" updates the existing plugin) on every push.
+# Download it from the run's Artifacts section on the Actions tab.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read plugin version
+        id: v
+        run: echo "version=$(grep -m1 -oP 'Version:\s*\K[0-9.]+' git-widget.php)" >> "$GITHUB_OUTPUT"
+      - name: Lint PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Stage plugin folder
+        run: |
+          mkdir -p build/git-widget
+          git archive HEAD | tar -x -C build/git-widget
+      - uses: actions/upload-artifact@v4
+        with:
+          name: git-widget-${{ steps.v.outputs.version }}
+          path: build/
+          retention-days: 30
