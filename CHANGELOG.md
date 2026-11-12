@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0 (2026-11-29)
+- DannoPeters.ca branding on this plugin's admin pages: the camera mark and plugin name in the
+  header, the site greens for buttons, links, focus rings, notices, tables and progress bars, crisp
+  1px borders and 44px buttons. Styles load only on this plugin's own pages.
+- Loading spinners are the DannoPeters.ca camera with its gear turning (a slow pulse when reduced
+  motion is on), with a screen-reader label. Correct colours in Night Vision's admin dark mode.
+- Front-end widget output is unchanged and stays theme-neutral.
+
+## 0.6.1 (2026-11-29)
+
+- Instant Plugin Updates support: Update URI, Instant Update Branch and Instant Update Artifact headers, a "Build plugin zip" GitHub Action that builds the installable git-widget/ zip on every push, and .gitattributes export-ignore
+
+## 0.6.0 (2026-11-09)
+
+- Update frequency setting: how often GitHub data refreshes (and the preloader re-warms). Free sites refresh at most once a day; Git Widget Pro allows down to every 5 minutes (#34)
+- Advanced panel on the settings page showing how often the plugin has fetched from GitHub (last hour, last 24 hours, total, last fetch) (#34)
+- Several widgets on a page now share a single fetch per request, and a failed call isn't retried by each widget (#35)
+
 ## 0.5.0 (2026-11-08)
 
 - Simpler Beaver Builder settings: each part of the widget has its own Show / Hide switch, and a part's options appear only once it is turned on
