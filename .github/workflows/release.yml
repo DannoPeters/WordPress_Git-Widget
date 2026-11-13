@@ -1,0 +1,72 @@
+name: Release
+
+# When a version tag (v1.2.3) is pushed, check it matches the plugin header Version,
+# build the zip with the "Build plugin zip" workflow, and publish a GitHub Release
+# with that version's CHANGELOG.md section as notes and git-widget-<version>.zip attached.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+env:
+  FOLDER: git-widget
+  MAIN_FILE: git-widget.php
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Tag matches plugin header Version
+        id: v
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          header=$(grep -m1 -oP 'Version:\s*\K[0-9A-Za-z.+-]+' "$MAIN_FILE")
+          if [ "${TAG#v}" != "$header" ]; then
+            echo "::error file=$MAIN_FILE::Tag $TAG does not match the plugin header Version $header. Tag the commit whose header says ${TAG#v}, or fix the tag."
+            exit 1
+          fi
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+      - name: CHANGELOG.md has a section for this version
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '/^## /{f=($2==v)} f' CHANGELOG.md | grep -q . || { echo "::error file=CHANGELOG.md::No '## $VERSION' section in CHANGELOG.md"; exit 1; }
+
+  build:
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-zip.yml
+
+  release:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ env.FOLDER }}-${{ needs.check.outputs.version }}
+          path: dist
+      - name: Zip and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '/^## /{f=($2==v); if(f) next} f' CHANGELOG.md > notes.md
+          test -d "dist/$FOLDER" || { echo "::error::Built artifact has no $FOLDER/ folder"; exit 1; }
+          (cd dist && zip -qr "../$FOLDER-$VERSION.zip" "$FOLDER")
+          gh release create "$TAG" "$FOLDER-$VERSION.zip" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$FOLDER $VERSION" --notes-file notes.md
