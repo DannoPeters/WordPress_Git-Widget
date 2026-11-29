@@ -245,7 +245,7 @@ function gw_render( $atts ) {
 	// Edition and version markers: they let anyone check (with tools/check-attribution.js) that a free widget still
 	// shows its credit, as the additional licence terms require.
 	$out = '<div id="' . esc_attr( $id ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" style="' . esc_attr( $style ) . '"'
-		. ' data-gw="' . esc_attr( GW_VERSION ) . '" data-gw-edition="' . ( gw_is_pro() ? 'pro' : 'free' ) . '">';
+		. ' data-gw="' . esc_attr( GW_VERSION ) . '" data-gw-edition="' . ( gw_is_pro() ? 'pro' : 'free' ) . '" data-gw-user="' . esc_attr( $user ) . '"' . ( gw_settings()['analytics'] ? ' data-gw-track' : '' ) . '>';
 	if ( '' !== $a['title'] ) {
 		$out .= '<h3 class="gw-title">' . esc_html( $a['title'] ) . '</h3>';
 	}
@@ -261,9 +261,9 @@ function gw_render( $atts ) {
 	if ( 'yes' === $a['show_link'] ) {
 		$out .= '<p class="gw-footer"><a href="' . esc_url( 'https://github.com/' . $user ) . '" target="_blank" rel="noopener">' . esc_html( sprintf( __( 'View %s on GitHub', 'git-widget' ), '@' . $user ) ) . '</a></p>';
 	}
-	if ( ! gw_is_pro() ) {
-		gw_enqueue_script();
-	}
+	// The deferred script draws chart tooltips, runs the year picker, sends analytics events and (free edition)
+	// keeps the credit line readable.
+	gw_enqueue_script();
 	return $out . gw_credit() . '</div>';
 }
 
@@ -387,8 +387,9 @@ function gw_section_profile( $user, $a ) {
 		$url    = preg_match( '#^https?://#', $p['blog'] ) ? $p['blog'] : 'https://' . $p['blog'];
 		$meta[] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( preg_replace( '#^https?://#', '', rtrim( $p['blog'], '/' ) ) ) . '</a>';
 	}
+	gw_schema_person( $p );
 	return '<div class="gw-profile">'
-		. '<a class="gw-avatar" href="' . esc_url( $p['url'] ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $p['avatar'] ) . '&s=240" alt="' . esc_attr( $p['name'] ? $p['name'] : $p['login'] ) . '" width="120" height="120" loading="lazy"></a>'
+		. '<a class="gw-avatar" href="' . esc_url( $p['url'] ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $p['avatar'] ) . '&s=240" alt="' . esc_attr( $p['name'] ? $p['name'] : $p['login'] ) . '" width="120" height="120" loading="lazy" decoding="async"></a>'
 		. '<div class="gw-profile-text">'
 		. ( $p['name'] ? '<p class="gw-name">' . esc_html( $p['name'] ) . '</p>' : '' )
 		. '<p class="gw-login"><a href="' . esc_url( $p['url'] ) . '" target="_blank" rel="noopener">@' . esc_html( $p['login'] ) . '</a></p>'
@@ -435,7 +436,7 @@ function gw_section_organisations( $user, $a ) {
 	$out = '<p class="gw-label">' . esc_html__( 'Organisations', 'git-widget' ) . '</p><ul class="gw-orgs">';
 	foreach ( $p['orgs'] as $o ) {
 		$out .= '<li><a href="' . esc_url( $o['url'] ) . '" target="_blank" rel="noopener" title="' . esc_attr( $o['description'] ? $o['description'] : $o['login'] ) . '">'
-			. '<img src="' . esc_url( $o['avatar'] ) . '&s=64" alt="" width="32" height="32" loading="lazy"><span>' . esc_html( $o['login'] ) . '</span></a></li>';
+			. '<img src="' . esc_url( $o['avatar'] ) . '&s=64" alt="" width="32" height="32" loading="lazy" decoding="async"><span>' . esc_html( $o['login'] ) . '</span></a></li>';
 	}
 	return $out . '</ul>';
 }
@@ -564,7 +565,7 @@ function gw_trend_chart( $days, $a ) {
 		$bw = max( 1, $step * ( $n > 60 ? 0.8 : 0.62 ) );
 		foreach ( $vals as $i => $v ) {
 			$bh   = $plot * $v / $max;
-			$svg .= '<rect class="gw-trend-bar" x="' . round( $i * $step + ( $step - $bw ) / 2, 2 ) . '" y="' . round( $h - $bottom - $bh, 2 ) . '" width="' . round( $bw, 2 ) . '" height="' . round( $bh, 2 ) . '"><title>' . esc_html( $fmt( $keys[ $i ] ) . ': ' . number_format_i18n( $v ) ) . '</title></rect>';
+			$svg .= '<rect class="gw-trend-bar" x="' . round( $i * $step + ( $step - $bw ) / 2, 2 ) . '" y="' . round( $h - $bottom - $bh, 2 ) . '" width="' . round( $bw, 2 ) . '" height="' . round( $bh, 2 ) . '" data-t="' . esc_attr( $fmt( $keys[ $i ] ) . ': ' . number_format_i18n( $v ) ) . '"></rect>';
 		}
 	} else {
 		$pts = array();
@@ -578,7 +579,7 @@ function gw_trend_chart( $days, $a ) {
 		if ( $n <= 60 ) {
 			foreach ( $pts as $i => $p ) {
 				list( $x, $y ) = explode( ',', $p );
-				$svg          .= '<circle class="gw-trend-dot" cx="' . $x . '" cy="' . $y . '" r="3"><title>' . esc_html( $fmt( $keys[ $i ] ) . ': ' . number_format_i18n( $vals[ $i ] ) ) . '</title></circle>';
+				$svg          .= '<circle class="gw-trend-dot" cx="' . $x . '" cy="' . $y . '" r="3" data-t="' . esc_attr( $fmt( $keys[ $i ] ) . ': ' . number_format_i18n( $vals[ $i ] ) ) . '"></circle>';
 			}
 		}
 	}
@@ -745,7 +746,7 @@ function gw_calendar_joined_svg( $years, $max, $title ) {
 			$dow    = (int) gmdate( 'w', $t );
 			$level  = 0 === $n ? 0 : (int) min( 4, ceil( 4 * $n / $max ) );
 			$label  = sprintf( _n( '%1$s contribution on %2$s', '%1$s contributions on %2$s', $n, 'git-widget' ), number_format_i18n( $n ), date_i18n( 'M j, Y', $t ) );
-			$svg   .= '<rect class="gw-l' . $level . '" x="' . ( $left + $col * ( $cell + $gap ) ) . '" y="' . ( $y0 + $dow * ( $cell + $gap ) ) . '" width="' . $cell . '" height="' . $cell . '" rx="2"><title>' . esc_html( $label ) . '</title></rect>';
+			$svg   .= '<rect class="gw-l' . $level . '" x="' . ( $left + $col * ( $cell + $gap ) ) . '" y="' . ( $y0 + $dow * ( $cell + $gap ) ) . '" width="' . $cell . '" height="' . $cell . '" rx="2" data-t="' . esc_attr( $label ) . '"></rect>';
 		}
 		foreach ( array( 1 => __( 'Mon', 'git-widget' ), 3 => __( 'Wed', 'git-widget' ), 5 => __( 'Fri', 'git-widget' ) ) as $d => $l ) {
 			$svg .= '<text class="gw-axis-t" x="0" y="' . ( $y0 + $d * ( $cell + $gap ) + 9 ) . '">' . esc_html( $l ) . '</text>';
@@ -817,7 +818,7 @@ function gw_calendar_svg( $days, $title, $max, $year = null, $split = null ) {
 		$n      = $days[ $date ];
 		$level  = 0 === $n ? 0 : (int) min( 4, ceil( 4 * $n / $max ) );
 		$label  = sprintf( _n( '%1$s contribution on %2$s', '%1$s contributions on %2$s', $n, 'git-widget' ), number_format_i18n( $n ), date_i18n( 'M j, Y', $t ) );
-		$rects .= '<rect class="gw-l' . $level . '" x="' . $x . '" y="' . ( $tops[ $row ] + $dow * $step ) . '" width="' . $cell . '" height="' . $cell . '" rx="2"><title>' . esc_html( $label ) . '</title></rect>';
+		$rects .= '<rect class="gw-l' . $level . '" x="' . $x . '" y="' . ( $tops[ $row ] + $dow * $step ) . '" width="' . $cell . '" height="' . $cell . '" rx="2" data-t="' . esc_attr( $label ) . '"></rect>';
 	}
 	$width  = $left + $half * $step;
 	$wdays = '';
@@ -1553,7 +1554,7 @@ function gw_section_achievements( $user, $a ) {
 	$out = '<p class="gw-label">' . esc_html__( 'Achievements', 'git-widget' ) . '</p><ul class="gw-badges">';
 	foreach ( $list as $b ) {
 		$out .= '<li><a href="' . esc_url( $b['url'] ) . '" target="_blank" rel="noopener" title="' . esc_attr( $b['name'] ) . '">'
-			. '<img src="' . esc_url( $b['image'] ) . '" alt="' . esc_attr( $b['name'] ) . '" width="64" height="64" loading="lazy">'
+			. '<img src="' . esc_url( $b['image'] ) . '" alt="' . esc_attr( $b['name'] ) . '" width="64" height="64" loading="lazy" decoding="async">'
 			. ( $b['count'] > 1 ? '<span class="gw-tier">x' . (int) $b['count'] . '</span>' : '' )
 			. '<span class="gw-badge-name">' . esc_html( $b['name'] ) . '</span></a></li>';
 	}
@@ -1759,7 +1760,8 @@ function gw_section_cumulative( $user, $a ) {
  * @return void
  */
 function gw_enqueue_script() {
-	wp_enqueue_script( 'git-widget', GW_URL . 'assets/git-widget.js', array(), GW_VERSION, true );
+	gw_register_assets();
+	wp_enqueue_script( 'git-widget' );
 }
 
 /**
@@ -1768,5 +1770,6 @@ function gw_enqueue_script() {
  * @return void
  */
 function gw_enqueue() {
-	wp_enqueue_style( 'git-widget', GW_URL . 'assets/git-widget.css', array(), GW_VERSION );
+	gw_register_assets();
+	wp_enqueue_style( 'git-widget' );
 }

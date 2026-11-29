@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0 (2026-12-09)
+- Faster pages: the stylesheet loads in `<head>` on pages with a widget in the content or a Beaver Builder
+  module (no unstyled flash or layout shift), the script is deferred, images decode asynchronously and the page
+  preconnects to GitHub's avatar server.
+- Calendar and trend tooltips use one shared, instant tooltip instead of an SVG `<title>` per mark, cutting a
+  multi-year calendar from about 5,900 to 3,100 elements.
+- Structured data: the profile section adds a schema.org Person (JSON-LD) linking the GitHub, website and X
+  accounts. On by default, with a switch in Settings.
+- Google Analytics: `gw_view`, `gw_click` and `gw_year_select` events go to the site's own gtag.js or Tag
+  Manager when present. On by default, with a switch in Settings.
+- New hooks: `gw_page_has_widget`, `gw_schema_person` and `gw_schema_nodes()`.
+
 ## 0.8.0 (2026-12-08)
 - New extension points so Git Widget Pro 0.6.0 can add sections and options without changing the free
   code: `gw_sections` (extra sections), `gw_pro_options` (free fallbacks for newer Pro options) and

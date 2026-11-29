@@ -1,5 +1,98 @@
-/* Git Widget: calendar year picker. Shows the panel for the chosen view; works for any number of widgets. */
+/* Git Widget: calendar year picker, chart tooltips and analytics events; works for any number of widgets. */
 ( function () {
+	/* Analytics: events go to the site's own gtag.js or Google Tag Manager, only for widgets marked data-gw-track
+	   (Settings > Git Widget > Analytics). Nothing is loaded or sent when neither is on the page. */
+	function widgetOf( el ) {
+		return el && el.closest ? el.closest( '[data-gw]' ) : null;
+	}
+	function track( el, name, params ) {
+		var w = widgetOf( el );
+		if ( ! w || ! w.hasAttribute( 'data-gw-track' ) ) {
+			return;
+		}
+		var p = { widget_user: w.getAttribute( 'data-gw-user' ) || '' };
+		var s = el.closest( '.gw-section' );
+		if ( s ) {
+			var m = s.className.match( /\bgw-section gw-([\w-]+)/ ) || s.className.match( /\bgw-(?!section\b)([\w-]+)/ );
+			if ( m ) p.widget_section = m[ 1 ];
+		}
+		for ( var k in params ) {
+			if ( Object.prototype.hasOwnProperty.call( params, k ) ) p[ k ] = params[ k ];
+		}
+		if ( typeof window.gtag === 'function' ) {
+			window.gtag( 'event', name, p );
+		} else if ( window.dataLayer && typeof window.dataLayer.push === 'function' ) {
+			p.event = name;
+			window.dataLayer.push( p );
+		}
+	}
+	function onLink( e ) {
+		var a = e.target.closest ? e.target.closest( 'a[href]' ) : null;
+		if ( ! a || ( e.type === 'auxclick' && e.button !== 1 ) ) {
+			return;
+		}
+		track( a, 'gw_click', {
+			link_url: a.href,
+			link_text: ( a.textContent || a.getAttribute( 'aria-label' ) || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 100 ),
+			outbound: a.hostname !== window.location.hostname
+		} );
+	}
+	function watchViews() {
+		var ws = document.querySelectorAll( '[data-gw][data-gw-track]' );
+		if ( ! ws.length || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+		var io = new IntersectionObserver( function ( es ) {
+			es.forEach( function ( e ) {
+				if ( e.isIntersecting ) {
+					io.unobserve( e.target );
+					var secs = [];
+					e.target.querySelectorAll( '.gw-section' ).forEach( function ( s ) {
+						var m = s.className.match( /\bgw-section gw-([\w-]+)/ );
+						if ( m ) secs.push( m[ 1 ] );
+					} );
+					track( e.target, 'gw_view', { widget_sections: secs.join( ',' ) } );
+				}
+			} );
+		}, { threshold: 0.4 } );
+		ws.forEach( function ( w ) {
+			if ( ! w.gwSeen ) {
+				w.gwSeen = true;
+				io.observe( w );
+			}
+		} );
+	}
+
+	/* Chart tooltips: calendar days and trend points carry their text in data-t, and one shared tooltip shows it.
+	   That keeps a multi-year calendar's DOM about half the size it was with an SVG <title> per day. */
+	var tip = null;
+	function tipFor( el ) {
+		if ( ! tip ) {
+			tip = document.createElement( 'div' );
+			tip.className = 'gw-tip';
+			tip.setAttribute( 'role', 'tooltip' );
+			document.body.appendChild( tip );
+		}
+		tip.textContent = el.getAttribute( 'data-t' );
+		var r = el.getBoundingClientRect();
+		tip.style.left = Math.round( r.left + r.width / 2 ) + 'px';
+		tip.style.top = Math.round( r.top - 6 ) + 'px';
+		tip.className = 'gw-tip gw-tip-on';
+	}
+	function tipHide() {
+		if ( tip ) {
+			tip.className = 'gw-tip';
+		}
+	}
+	function onOver( e ) {
+		var el = e.target.closest ? e.target.closest( '[data-gw] [data-t]' ) : null;
+		if ( el ) {
+			tipFor( el );
+		} else {
+			tipHide();
+		}
+	}
+
 	function show( root, view ) {
 		root.querySelectorAll( '.gw-cal-panel' ).forEach( function ( p ) {
 			p.hidden = p.getAttribute( 'data-view' ) !== view;
@@ -33,6 +126,7 @@
 		root.gwReady = true;
 		root.querySelectorAll( 'select' ).forEach( function ( select ) {
 			select.addEventListener( 'change', function () {
+				track( root, 'gw_year_select', { year: pageYear( select.value ) } );
 				if ( root.hasAttribute( 'data-gw-page' ) ) { goToYear( select.value ); return; }
 				show( root, select.value );
 			} );
@@ -40,6 +134,7 @@
 		var tabs = Array.prototype.slice.call( root.querySelectorAll( '[role="tab"]' ) );
 		tabs.forEach( function ( tab, i ) {
 			tab.addEventListener( 'click', function () {
+				track( root, 'gw_year_select', { year: pageYear( tab.getAttribute( 'data-view' ) ) } );
 				if ( root.hasAttribute( 'data-gw-page' ) ) { goToYear( tab.getAttribute( 'data-view' ) ); return; }
 				show( root, tab.getAttribute( 'data-view' ) );
 				// In a scrolling row, bring the chosen year into view.
@@ -108,12 +203,18 @@
 	function run() {
 		document.querySelectorAll( '[data-gw-picker]' ).forEach( init );
 		document.querySelectorAll( '[data-gw]' ).forEach( credit );
+		watchViews();
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', run );
 	} else {
 		run();
 	}
+	// Delegated listeners cover every widget, including ones Beaver Builder adds later.
+	document.addEventListener( 'click', onLink, true );
+	document.addEventListener( 'auxclick', onLink, true );
+	document.addEventListener( 'pointerover', onOver );
+	window.addEventListener( 'scroll', tipHide, { passive: true } );
 	// Beaver Builder re-renders modules while editing.
 	if ( window.jQuery ) {
 		window.jQuery( document ).on( 'fl-builder.layout-rendered fl-builder.preview-rendered', run );
