@@ -73,7 +73,7 @@ function gw_site_style_admin() {
  * @return void
  */
 function gw_settings_menu() {
-	add_options_page( 'Git Widget', 'Git Widget', 'manage_options', 'git-widget', 'gw_settings_page' );
+	gwb_brand_register( add_options_page( 'Git Widget', 'Git Widget', 'manage_options', 'git-widget', 'gw_settings_page' ) );
 }
 add_action( 'admin_menu', 'gw_settings_menu' );
 
@@ -94,7 +94,7 @@ function gw_settings_page() {
 	delete_transient( 'gw_notice' );
 	?>
 	<div class="wrap">
-		<h1>Git Widget</h1>
+		<?php gwb_brand_header( 'Git Widget' ); ?>
 		<?php if ( $notice ) : ?>
 			<div class="notice notice-<?php echo esc_attr( $notice[0] ); ?>"><p><?php echo esc_html( $notice[1] ); ?></p></div>
 		<?php endif; ?>
