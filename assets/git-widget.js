@@ -1,29 +1,40 @@
 /* Git Widget: calendar year picker, chart tooltips and analytics events; works for any number of widgets. */
 ( function () {
-	/* Analytics: events go to the site's own gtag.js or Google Tag Manager, only for widgets marked data-gw-track
-	   (Settings > Git Widget > Analytics). Nothing is loaded or sent when neither is on the page. */
+	/* Events: every widget view, link click and year choice is announced on document as a "gw:track" DOM event
+	   (add-ons listen for it; Git Widget Pro counts them for its Insights). Widgets marked data-gw-track
+	   (Settings > Git Widget > Analytics) also send it to the site's own gtag.js or Google Tag Manager; nothing is
+	   loaded or sent when neither is on the page. */
 	function widgetOf( el ) {
 		return el && el.closest ? el.closest( '[data-gw]' ) : null;
 	}
 	function track( el, name, params ) {
 		var w = widgetOf( el );
-		if ( ! w || ! w.hasAttribute( 'data-gw-track' ) ) {
+		if ( ! w ) {
 			return;
 		}
 		var p = { widget_user: w.getAttribute( 'data-gw-user' ) || '' };
 		var s = el.closest( '.gw-section' );
 		if ( s ) {
-			var m = s.className.match( /\bgw-section gw-([\w-]+)/ ) || s.className.match( /\bgw-(?!section\b)([\w-]+)/ );
+			var m = s.className.match( /\bgw-section gw-([\w-]+)/ );
 			if ( m ) p.widget_section = m[ 1 ];
 		}
 		for ( var k in params ) {
 			if ( Object.prototype.hasOwnProperty.call( params, k ) ) p[ k ] = params[ k ];
 		}
+		try {
+			document.dispatchEvent( new CustomEvent( 'gw:track', { detail: { name: name, params: p, widget: w } } ) );
+		} catch ( err ) {}
+		if ( ! w.hasAttribute( 'data-gw-track' ) ) {
+			return;
+		}
 		if ( typeof window.gtag === 'function' ) {
 			window.gtag( 'event', name, p );
 		} else if ( window.dataLayer && typeof window.dataLayer.push === 'function' ) {
-			p.event = name;
-			window.dataLayer.push( p );
+			var d = { event: name };
+			for ( var j in p ) {
+				if ( Object.prototype.hasOwnProperty.call( p, j ) ) d[ j ] = p[ j ];
+			}
+			window.dataLayer.push( d );
 		}
 	}
 	function onLink( e ) {
@@ -38,7 +49,7 @@
 		} );
 	}
 	function watchViews() {
-		var ws = document.querySelectorAll( '[data-gw][data-gw-track]' );
+		var ws = document.querySelectorAll( '[data-gw]' );
 		if ( ! ws.length || ! ( 'IntersectionObserver' in window ) ) {
 			return;
 		}
