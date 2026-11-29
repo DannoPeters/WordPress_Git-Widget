@@ -75,6 +75,41 @@ class RenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-gw="' . GW_VERSION . '"', $html );
 	}
 
+	public function test_extra_sections_can_be_registered() {
+		add_filter( 'gw_sections', function ( $s ) { return $s + array( 'extra' => 'Extra' ); } );
+		try {
+			$this->assertArrayHasKey( 'extra', gw_sections() );
+			$html = gw_render( array( 'sections' => 'profile,extra' ) );
+		} finally {
+			unset( $GLOBALS['gw_f']['gw_sections'] );
+		}
+		// No gw_section_extra() function exists, so the section is skipped rather than breaking the widget.
+		$this->assertStringContainsString( 'gw-section gw-profile', $html );
+		$this->assertStringNotContainsString( 'gw-section gw-extra', $html );
+	}
+
+	public function test_newer_pro_options_fall_back_on_free_sites() {
+		add_filter( 'gw_pro_options', function ( $o ) { return $o + array( 'repo_sort' => 'stars' ); } );
+		try {
+			$this->assertSame( 'stars', gw_pro_options()['repo_sort'] );
+		} finally {
+			unset( $GLOBALS['gw_f']['gw_pro_options'] );
+		}
+		$this->assertArrayNotHasKey( 'repo_sort', gw_pro_options() );
+	}
+
+	public function test_repository_list_can_be_filtered() {
+		$full = gw_render( array( 'sections' => 'repositories', 'count' => 24 ) );
+		add_filter( 'gw_repos_view', function ( $repos, $a, $section ) { return 'repositories' === $section ? array_slice( $repos, 0, 1 ) : $repos; }, 10, 3 );
+		try {
+			$one = gw_render( array( 'sections' => 'repositories', 'count' => 24 ) );
+		} finally {
+			unset( $GLOBALS['gw_f']['gw_repos_view'] );
+		}
+		$this->assertSame( 1, substr_count( $one, 'class="gw-repo"' ) );
+		$this->assertGreaterThanOrEqual( 1, substr_count( $full, 'class="gw-repo"' ) );
+	}
+
 	public function test_shortcode_drops_unknown_attributes() {
 		$html = gw_shortcode( array( 'sections' => 'profile', 'onclick' => 'evil()' ) );
 		$this->assertStringContainsString( 'gw-section gw-profile', $html );
