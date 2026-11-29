@@ -2,7 +2,6 @@
 
 ## 0.6.1 (2026-11-29)
 
-- Plugin name now starts with "Danno" (Danno Git Widget) so it is easy to find in the plugin list; slug and folder unchanged
 - Instant Plugin Updates support: Update URI, Instant Update Branch and Instant Update Artifact headers, a "Build plugin zip" GitHub Action that builds the installable git-widget/ zip on every push, and .gitattributes export-ignore
 
 ## 0.6.0 (2026-11-09)
