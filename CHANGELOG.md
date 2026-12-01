@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 (2026-11-29)
+- Gear spinner: always the logo's dark camera body with a soft white halo behind the whole mark
+  (like the logo's blurred white outline), so it reads on light, WP admin dark and Night Vision
+  backgrounds alike. The light-bodied spinner variant and the dark-mode swap to it are gone.
+- Brand kit synced (dp-brand.css, dp-spinner.svg, dp-icon.svg).
+
 ## 0.7.0 (2026-11-29)
 - DannoPeters.ca branding on this plugin's admin pages: the camera mark and plugin name in the
   header, the site greens for buttons, links, focus rings, notices, tables and progress bars, crisp
