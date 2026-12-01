@@ -1,0 +1,103 @@
+/* DannoPeters.ca brand kit: tokens and admin component styles.
+   Every rule is scoped to body.dp-admin, a class a plugin adds only on its own admin pages,
+   so the rest of wp-admin is never restyled. Values come from the dannopeters.ca design tokens
+   and from the logo (yellow #ffd300, leaf #6eb402, gear #959595). */
+
+.dp-admin, .dp-scope {
+	--dp-accent: #4a8200;        /* links, buttons, focus; 4.9:1 on white */
+	--dp-accent-hover: #3a6700;
+	--dp-accent-bright: #6eb404; /* underline bar, accents on dark */
+	--dp-accent-tint: rgba(110, 180, 4, .08);
+	--dp-sun: #ffd300;
+	--dp-leaf: #6eb402;
+	--dp-gear: #959595;
+	--dp-body: #0c0a0a;
+	--dp-ink: #222222;
+	--dp-muted: #555555;
+	--dp-surface: #ffffff;
+	--dp-surface-2: #f9fafb;
+	--dp-hairline: rgba(127, 127, 127, .2);
+	--dp-radius-pill: 60px;
+	--dp-radius-card: 8px;
+	--dp-radius-btn: 4px;
+	--dp-focus: 3px solid #4a8200;
+	--dp-target: 44px;
+}
+
+/* Header: camera mark, plugin name, short green bar, site name. */
+.dp-admin .dp-header { display: flex; align-items: center; gap: 12px; margin: 16px 0 16px; padding: 0 0 14px; border-bottom: 1px solid var(--dp-hairline); }
+.dp-admin .dp-header .dp-mark { flex: 0 0 auto; width: 48px; height: 34px; color: var(--dp-body); display: inline-flex; }
+.dp-admin .dp-header .dp-mark svg { width: 100%; height: 100%; display: block; }
+.dp-admin .dp-header .dp-title { margin: 0; padding: 0; font-size: 23px; line-height: 1.25; font-weight: 700; color: var(--dp-ink); letter-spacing: -.01em; }
+.dp-admin .dp-header .dp-title::after { content: ""; display: block; width: 32px; height: 3px; margin-top: 6px; border-radius: 2px; background: var(--dp-accent-bright); }
+.dp-admin .dp-header .dp-by { margin-left: auto; font-size: 13px; color: var(--dp-muted); text-decoration: none; }
+.dp-admin .dp-header a.dp-by:hover { color: var(--dp-accent); text-decoration: underline; }
+
+/* Links and focus. */
+.dp-admin #wpbody-content .wrap a:not(.button):not(.nav-tab):not(.page-title-action) { color: var(--dp-accent); }
+.dp-admin #wpbody-content .wrap a:not(.button):not(.nav-tab):hover { color: var(--dp-accent-hover); }
+.dp-admin #wpbody-content .wrap :is(a, button, input, select, textarea, summary, .button):focus-visible { outline: var(--dp-focus); outline-offset: 2px; box-shadow: none; }
+.dp-admin #wpbody-content .wrap :is(input[type="text"], input[type="url"], input[type="email"], input[type="number"], input[type="password"], input[type="search"], select, textarea):focus { border-color: var(--dp-accent); box-shadow: 0 0 0 1px var(--dp-accent); }
+.dp-admin #wpbody-content .wrap :is(input[type="checkbox"], input[type="radio"]):checked { border-color: var(--dp-accent); }
+.dp-admin #wpbody-content .wrap { accent-color: var(--dp-accent); }
+
+/* Buttons: pill, 44px targets. */
+.dp-admin #wpbody-content .wrap :is(.button, .page-title-action):not(.wp-color-result, .wp-picker-clear, .button-link) { min-height: var(--dp-target); line-height: 42px; padding: 0 18px; border-radius: var(--dp-radius-pill); border: 1px solid var(--dp-accent); color: var(--dp-accent); background: var(--dp-surface); font-weight: 600; }
+.dp-admin #wpbody-content .wrap :is(.button, .page-title-action):not(.wp-color-result, .wp-picker-clear, .button-link):hover { background: var(--dp-accent-tint); border-color: var(--dp-accent-hover); color: var(--dp-accent-hover); }
+.dp-admin #wpbody-content .wrap :is(.button-primary, .button.button-primary) { background: var(--dp-accent); border-color: var(--dp-accent); color: #fff; }
+.dp-admin #wpbody-content .wrap :is(.button-primary, .button.button-primary):hover { background: var(--dp-accent-hover); border-color: var(--dp-accent-hover); color: #fff; }
+.dp-admin #wpbody-content .wrap :is(.button, .button-primary):disabled,
+.dp-admin #wpbody-content .wrap :is(.button, .button-primary)[disabled] { background: var(--dp-surface-2) !important; border-color: var(--dp-hairline) !important; color: #6b6b6b !important; }
+.dp-admin #wpbody-content .wrap .button[style*="height:auto"] { border-radius: var(--dp-radius-card); line-height: 1.4; }
+.dp-admin #wpbody-content .wrap .button-link { min-height: 0; border: 0; background: none; color: var(--dp-accent); }
+.dp-admin #wpbody-content .wrap .button-small, .dp-admin #wpbody-content .wrap .button.button-small { min-height: 32px; line-height: 30px; padding: 0 14px; font-size: 13px; }
+
+/* Cards, notices, tables. */
+.dp-admin #wpbody-content .wrap :is(.card, .postbox, .dp-card) { border: 1px solid var(--dp-hairline); border-radius: var(--dp-radius-card); box-shadow: none; background: var(--dp-surface); max-width: none; }
+.dp-admin #wpbody-content :is(.notice, div.updated, div.error) { border: 1px solid var(--dp-hairline); border-left-width: 4px; border-radius: var(--dp-radius-card); box-shadow: none; }
+.dp-admin #wpbody-content :is(.notice-success, div.updated) { border-left-color: var(--dp-accent); }
+.dp-admin #wpbody-content .notice-info { border-left-color: var(--dp-gear); }
+.dp-admin #wpbody-content .wrap :is(table.widefat, table.wp-list-table) { border: 1px solid var(--dp-hairline); border-radius: var(--dp-radius-card); border-collapse: separate; border-spacing: 0; overflow: hidden; box-shadow: none; }
+.dp-admin #wpbody-content .wrap :is(table.widefat, table.wp-list-table) thead :is(th, td) { background: var(--dp-surface-2); border-bottom: 1px solid var(--dp-hairline); font-weight: 600; }
+.dp-admin #wpbody-content .wrap :is(table.widefat, table.wp-list-table) tbody tr:hover > * { background: var(--dp-accent-tint); }
+.dp-admin #wpbody-content .wrap .form-table th { color: var(--dp-ink); }
+.dp-admin #wpbody-content .wrap .nav-tab-active, .dp-admin #wpbody-content .wrap .nav-tab-active:hover { border-bottom-color: var(--dp-surface-2); box-shadow: inset 0 3px 0 var(--dp-accent-bright); }
+.dp-admin #wpbody-content .wrap code { border-radius: var(--dp-radius-btn); }
+
+/* Progress. */
+.dp-admin #wpbody-content progress, .dp-scope progress { appearance: none; -webkit-appearance: none; width: 100%; height: 10px; border: 1px solid var(--dp-hairline); border-radius: var(--dp-radius-pill); background: var(--dp-surface-2); overflow: hidden; }
+.dp-admin #wpbody-content progress::-webkit-progress-bar, .dp-scope progress::-webkit-progress-bar { background: var(--dp-surface-2); }
+.dp-admin #wpbody-content progress::-webkit-progress-value, .dp-scope progress::-webkit-progress-value { background: var(--dp-accent); border-radius: var(--dp-radius-pill); }
+.dp-admin #wpbody-content progress::-moz-progress-bar, .dp-scope progress::-moz-progress-bar { background: var(--dp-accent); border-radius: var(--dp-radius-pill); }
+.dp-progress { height: 10px; border: 1px solid var(--dp-hairline, rgba(127,127,127,.2)); border-radius: 60px; background: var(--dp-surface-2, #f9fafb); overflow: hidden; }
+.dp-progress > span { display: block; height: 100%; width: 0; background: var(--dp-accent, #4a8200); border-radius: 60px; transition: width .3s ease; }
+
+/* Spinner: WordPress .spinner on plugin pages becomes the camera with a turning gear. */
+.dp-admin #wpbody-content .spinner { width: 28px; height: 20px; background: url(dp-spinner.svg) center / contain no-repeat; opacity: 1; }
+
+/* Inline spinner component: <span class="dp-spinner dp-spinner--20" role="status"><svg/><span class="dp-vh">Loading</span></span> */
+.dp-spinner { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; color: var(--dp-body, #0c0a0a); }
+.dp-spinner svg { display: block; height: 20px; width: 28px; }
+.dp-spinner--16 svg { height: 16px; width: 22px; }
+.dp-spinner--20 svg { height: 20px; width: 28px; }
+.dp-spinner--32 svg { height: 32px; width: 45px; }
+.dp-spinner--48 svg { height: 48px; width: 67px; }
+.dp-spinner .dp-gear, .dp-spin .dp-gear { transform-origin: 382px 304px; animation: dp-gear 1.6s linear infinite; }
+.dp-spinner--on-dark, .dp-on-dark .dp-spinner { color: #eceae6; }
+.dp-spinner[hidden] { display: none; }
+@keyframes dp-gear { to { transform: rotate(360deg); } }
+@keyframes dp-pulse { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) {
+	.dp-spinner .dp-gear, .dp-spin .dp-gear { animation: dp-pulse 2.4s ease-in-out infinite; }
+}
+.dp-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Night Vision admin dark mode inverts the whole admin. The logo's lens keeps its real colours,
+   the camera body follows the inverted text colour, and WP spinners use the light-bodied file. */
+html.nv-admin-dark .dp-admin .dp-true,
+html.nv-admin-dark .dp-admin .dp-spinner .dp-true { filter: invert(1) hue-rotate(180deg); }
+html.nv-admin-dark .dp-admin #wpbody-content .spinner { background-image: url(dp-spinner-light.svg); filter: invert(1) hue-rotate(180deg); }
+@media (max-width: 600px) {
+	.dp-admin .dp-header { flex-wrap: wrap; }
+	.dp-admin .dp-header .dp-by { flex-basis: 100%; margin-left: 60px; }
+}
