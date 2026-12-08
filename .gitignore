@@ -2,3 +2,8 @@ preview.html
 /vendor/
 /composer.lock
 /.phpunit.result.cache
+
+# Local working notes, kept out of the repo
+CLAUDE.md
+.idea/
+.mcp.json
