@@ -10,7 +10,8 @@
   accounts. On by default, with a switch in Settings.
 - Google Analytics: `gw_view`, `gw_click` and `gw_year_select` events go to the site's own gtag.js or Tag
   Manager when present. On by default, with a switch in Settings.
-- New hooks: `gw_page_has_widget`, `gw_schema_person` and `gw_schema_nodes()`.
+- New hooks: `gw_page_has_widget`, `gw_schema_person` and `gw_schema_nodes()`, and a `gw:track` DOM event
+  on document for every widget view, click and year choice, so add-ons can listen.
 
 ## 0.8.0 (2026-12-08)
 - New extension points so Git Widget Pro 0.6.0 can add sections and options without changing the free
