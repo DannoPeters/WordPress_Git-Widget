@@ -18,7 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array Key => label.
  */
 function gw_sections() {
-	return array(
+	/**
+	 * Filters the sections a widget can show. Git Widget Pro adds its own sections here; each key needs a
+	 * matching gw_section_{key}( $user, $a ) function.
+	 *
+	 * @param array $sections Key => label.
+	 */
+	return (array) apply_filters( 'gw_sections', array(
 		'profile'      => __( 'Profile (photo, name, bio, links)', 'git-widget' ),
 		'organisations' => __( 'Organisations', 'git-widget' ),
 		'calendar'      => __( 'Contribution calendar', 'git-widget' ),
@@ -31,7 +37,7 @@ function gw_sections() {
 		'repositories'  => __( 'Top repositories', 'git-widget' ),
 		'weekdays'      => __( 'Activity by day of the week', 'git-widget' ),
 		'cumulative'    => __( 'Contributions over time (running total)', 'git-widget' ),
-	);
+	) );
 }
 
 /**
@@ -181,7 +187,13 @@ function gw_is_pro() {
  * @return array Option => free value.
  */
 function gw_pro_options() {
-	return array(
+	/**
+	 * Filters the Pro-only options and their free fallbacks. Git Widget Pro lists its newer options here so an
+	 * unlicensed site quietly gets the free behaviour.
+	 *
+	 * @param array $options Option => free value.
+	 */
+	return (array) apply_filters( 'gw_pro_options', array(
 		'accent'          => '#2da44e', // The free version always uses GitHub's own green.
 		'tile_spark'      => 'no',
 		'tile_change'     => 'no',
@@ -190,7 +202,7 @@ function gw_pro_options() {
 		'calendar_picker' => 'off',
 		'all_layout'      => 'separate',
 		'calendar_chart'  => 'off',
-	);
+	) );
 }
 
 /**
@@ -1577,6 +1589,7 @@ function gw_section_languages( $user, $a ) {
 	if ( is_wp_error( $repos ) ) {
 		return gw_error( $repos );
 	}
+	$repos  = gw_repos_view( $repos, $a, 'languages' );
 	$weight = array();
 	foreach ( $repos as $r ) {
 		if ( $r['language'] ) {
@@ -1615,6 +1628,25 @@ function gw_section_languages( $user, $a ) {
 }
 
 /**
+ * The repositories a section works from, after any filtering, sorting or pinning (Git Widget Pro hooks in here).
+ *
+ * @param array  $repos   From gw_repos(), already in the section's default order.
+ * @param array  $a       Widget options.
+ * @param string $section "repositories" or "languages".
+ * @return array
+ */
+function gw_repos_view( $repos, $a, $section ) {
+	/**
+	 * Filters the repositories a section shows or counts.
+	 *
+	 * @param array  $repos   Repository list.
+	 * @param array  $a       Widget options.
+	 * @param string $section Section key.
+	 */
+	return array_values( (array) apply_filters( 'gw_repos_view', $repos, $a, $section ) );
+}
+
+/**
  * Top repositories by stars (then most recently updated), as cards.
  *
  * @param string $user GitHub username.
@@ -1632,6 +1664,10 @@ function gw_section_repositories( $user, $a ) {
 			return array( $y['stars'], $y['forks'], $y['pushed'] ) <=> array( $x['stars'], $x['forks'], $x['pushed'] );
 		}
 	);
+	$repos = gw_repos_view( $repos, $a, 'repositories' );
+	if ( ! $repos ) {
+		return '';
+	}
 	$out = '<p class="gw-label">' . esc_html__( 'Top repositories', 'git-widget' ) . '</p><div class="gw-repos">';
 	foreach ( array_slice( $repos, 0, max( 1, min( 24, (int) $a['count'] ) ) ) as $i => $r ) {
 		$out .= '<a class="gw-repo" href="' . esc_url( $r['url'] ) . '" target="_blank" rel="noopener">'
