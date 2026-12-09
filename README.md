@@ -115,6 +115,12 @@ GitHub bios are one long line, so a lot of us pad them with underscores to push 
 - Contribution type percentages without a token: the Activity overview on your GitHub profile (turn it on under **GitHub > Settings > Public profile**)
 - Achievements: your public profile page, since GitHub doesn't have an API for them
 
+## Speed, Search Engines and Analytics
+
+- **Fast pages:** GitHub data is cached (and can be preloaded, below), so drawing a widget takes a few milliseconds. On pages where the widget is in the content or a Beaver Builder module, the stylesheet loads in `<head>`, so nothing flashes unstyled or jumps when it arrives. The script is deferred, images decode off the main thread, and the page preconnects to GitHub's avatar server. Calendar and trend tooltips come from one shared element rather than an SVG `<title>` per day, which roughly halves the DOM of a multi-year calendar. Theme templates that always show a widget (a sidebar, a footer) can return true from the `gw_page_has_widget` filter to get the early stylesheet too.
+- **Structured data:** a widget with the profile section adds a schema.org `Person` (name, picture, bio, employer, location, followers) to the page as JSON-LD, and links your GitHub, website and X accounts as the same person (`sameAs`), which helps search engines connect them. It's printed once per page however many widgets you have. If your SEO plugin already describes you as the site's author, turn it off under **Settings > Git Widget**, or adjust it with the `gw_schema_person` filter.
+- **Google Analytics:** if your site already runs Google Analytics (gtag.js) or Google Tag Manager, widgets send `gw_view` (scrolled into view, with its sections), `gw_click` (any link, with the section it was in, its URL and text) and `gw_year_select` (a visitor picked a year). Every event carries `widget_user`. Git Widget never loads an analytics script itself, your consent setup still applies, and you can switch it off under **Settings > Git Widget**. In GA4, register `widget_section` and `widget_user` as custom dimensions to report on them.
+
 ## Development
 
 Want to poke at it without a WordPress install? Run `php dev/preview.php > preview.html` and open it. You'll get every section rendered with sample data, side by side on a light and a dark background.
@@ -157,7 +163,7 @@ If Pro is ever removed, widgets don't break. The Pro settings just fall back to 
 
 ### For add-on builders
 
-The core exposes filters so add-ons can plug in: `gw_is_pro`, `gw_defaults`, `gw_atts`, `gw_widget_style`, `gw_widget_classes`, `gw_credit`, `gw_bb_form`, `gw_bb_atts`, `gw_sections` (add a section; define `gw_section_{key}( $user, $a )` to draw it), `gw_pro_options` (free fallbacks for add-on options) and `gw_repos_view` (filter, sort or pin repositories). Every colour is a CSS variable (`--gw-c-text`, `--gw-c-cal1`, `--gw-c-chart` and friends) that falls back to the GitHub colour.
+The core exposes filters so add-ons can plug in: `gw_is_pro`, `gw_defaults`, `gw_atts`, `gw_widget_style`, `gw_widget_classes`, `gw_credit`, `gw_bb_form`, `gw_bb_atts`, `gw_sections` (add a section; define `gw_section_{key}( $user, $a )` to draw it), `gw_pro_options` (free fallbacks for add-on options) , `gw_repos_view` (filter, sort or pin repositories), `gw_page_has_widget` (load the stylesheet in `<head>`) and `gw_schema_person` (the profile's structured data); `gw_schema_nodes( $node )` adds a schema.org node of your own to the page's JSON-LD. Every colour is a CSS variable (`--gw-c-text`, `--gw-c-cal1`, `--gw-c-chart` and friends) that falls back to the GitHub colour.
 
 ## Preloading (keeping the cache warm)
 
