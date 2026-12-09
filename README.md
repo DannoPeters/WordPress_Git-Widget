@@ -148,13 +148,16 @@ Everything in this repo is free and stays free: every section, every chart, the 
 - font, text size, corner radius and card style (outline, filled, shadow or flat)
 - the visitor year picker, the joined all-years calendar and the trend chart above it
 - overview extras: trend lines, change badges, a highlighted tile and links to GitHub
+- extra sections: Highlights (best day, week and month, streaks), Recent activity and repository Topics
+- repository control (sort, pin, hide, filter by topic), language bars and exclusions, and count-up numbers
+- the repository / organisation stats widget
 - no credit line
 
 If Pro is ever removed, widgets don't break. The Pro settings just fall back to the free behaviour.
 
 ### For add-on builders
 
-The core exposes filters so add-ons can plug in: `gw_is_pro`, `gw_defaults`, `gw_atts`, `gw_widget_style`, `gw_widget_classes`, `gw_credit`, `gw_bb_form` and `gw_bb_atts`. Every colour is a CSS variable (`--gw-c-text`, `--gw-c-cal1`, `--gw-c-chart` and friends) that falls back to the GitHub colour.
+The core exposes filters so add-ons can plug in: `gw_is_pro`, `gw_defaults`, `gw_atts`, `gw_widget_style`, `gw_widget_classes`, `gw_credit`, `gw_bb_form`, `gw_bb_atts`, `gw_sections` (add a section; define `gw_section_{key}( $user, $a )` to draw it), `gw_pro_options` (free fallbacks for add-on options) and `gw_repos_view` (filter, sort or pin repositories). Every colour is a CSS variable (`--gw-c-text`, `--gw-c-cal1`, `--gw-c-chart` and friends) that falls back to the GitHub colour.
 
 ## Preloading (keeping the cache warm)
 

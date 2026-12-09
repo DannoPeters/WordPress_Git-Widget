@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (2026-12-08)
+- New extension points so Git Widget Pro 0.6.0 can add sections and options without changing the free
+  code: `gw_sections` (extra sections), `gw_pro_options` (free fallbacks for newer Pro options) and
+  `gw_repos_view` (filter, sort or pin the repositories behind Top repositories and Top languages).
+- Top repositories hides itself cleanly if a filter leaves no repositories.
+- Tests for the new hooks.
+
 ## 0.7.1 (2026-11-29)
 - Gear spinner: always the logo's dark camera body with a soft white halo behind the whole mark
   (like the logo's blurred white outline), so it reads on light, WP admin dark and Night Vision
