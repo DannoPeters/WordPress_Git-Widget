@@ -198,3 +198,8 @@ a.gw-tile:hover,a.gw-tile:focus-visible{border-color:var(--gw-accent);transform:
 /* Credit line (free version) */
 .gw-credit{margin:.5rem 0 0;font-size:.7rem;opacity:.6;text-align:right}
 .gw-credit a{color:inherit;text-decoration:underline}
+/* Chart tooltip: one shared element, filled from each mark's data-t (see git-widget.js). */
+.gw-tip{position:fixed;z-index:100000;left:0;top:0;transform:translate(-50%,-100%);max-width:260px;padding:4px 8px;border-radius:6px;background:#1f2328;color:#fff;font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .08s}
+.gw-tip-on{opacity:1}
+.gw [data-t]{cursor:default}
+.gw .gw-cal rect[data-t]:hover{stroke:var(--gw-c-text,currentColor);stroke-opacity:.6;stroke-width:1}
