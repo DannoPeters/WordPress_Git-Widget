@@ -51,6 +51,8 @@ function gw_settings() {
 			'token'          => '',
 			'cache_hours'    => 6,
 			'update_minutes' => 1440,
+			'schema'         => 1, // Structured data (schema.org JSON-LD) for search engines.
+			'analytics'      => 1, // Send widget events to the site's own Google Analytics or Tag Manager, if any.
 		)
 	);
 }
@@ -123,6 +125,16 @@ function gw_settings_page() {
 							<?php endforeach; ?>
 						</select>
 						<p class="description"><?php esc_html_e( 'How often GitHub data is refreshed (and how often the preloader re-warms it). Free sites refresh at most once a day; Git Widget Pro allows down to every 5 minutes.', 'git-widget' ); ?></p></td>
+				</tr>
+				<tr>
+					<th><?php esc_html_e( 'Search engines', 'git-widget' ); ?></th>
+					<td><label><input type="checkbox" name="schema" value="1" <?php checked( ! empty( $s['schema'] ) ); ?>> <?php esc_html_e( 'Add structured data (schema.org) for the profile', 'git-widget' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Tells Google who the profile belongs to: name, picture, bio, employer, and that the GitHub, website and X accounts are the same person. Turn it off if your SEO plugin already describes you as the site\'s author.', 'git-widget' ); ?></p></td>
+				</tr>
+				<tr>
+					<th><?php esc_html_e( 'Analytics', 'git-widget' ); ?></th>
+					<td><label><input type="checkbox" name="analytics" value="1" <?php checked( ! empty( $s['analytics'] ) ); ?>> <?php esc_html_e( 'Send widget events to Google Analytics', 'git-widget' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Uses the Google Analytics (gtag.js) or Google Tag Manager already on your site; Git Widget never loads either itself. Events: gw_view (a widget scrolled into view), gw_click (a link in a widget, with the section it was in) and gw_year_select (a visitor chose a year). Your consent banner and Consent Mode still apply.', 'git-widget' ); ?></p></td>
 				</tr>
 			</table>
 			<?php submit_button(); ?>
@@ -268,6 +280,8 @@ function gw_save_settings() {
 		$s                = gw_settings();
 		$s['username']    = sanitize_text_field( wp_unslash( $_POST['username'] ?? '' ) );
 		$s['update_minutes'] = max( gw_update_frequency_min(), (int) ( $_POST['update_minutes'] ?? 1440 ) );
+		$s['schema']         = empty( $_POST['schema'] ) ? 0 : 1;
+		$s['analytics']      = empty( $_POST['analytics'] ) ? 0 : 1;
 		$token            = trim( sanitize_text_field( wp_unslash( $_POST['token'] ?? '' ) ) );
 		// Only accept values shaped like a GitHub token, so browser auto-fill can't overwrite it.
 		if ( preg_match( '/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/', $token ) ) {

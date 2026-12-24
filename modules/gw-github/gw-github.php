@@ -31,6 +31,16 @@ class GW_BB_Module extends FLBuilderModule {
 	}
 
 	/**
+	 * Beaver Builder calls this in <head> for modules on the page: load the stylesheet there, so the widget is
+	 * styled from the first paint and nothing shifts when it loads.
+	 *
+	 * @return void
+	 */
+	public function enqueue_scripts() {
+		gw_enqueue();
+	}
+
+	/**
 	 * Turn Beaver Builder settings into gw_render() options.
 	 *
 	 * @param object $settings Module settings.
